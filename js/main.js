@@ -25,5 +25,5 @@ window.addEventListener("DOMContentLoaded", () => {
     el.textContent = MESSAGE.slice(0, ++i);
     if (i < MESSAGE.length) setTimeout(type, 110);
     else el.classList.add("done");
-  }, 6500);
+  }, 4200);
 });
