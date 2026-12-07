@@ -29,10 +29,11 @@ body { font-family: 'Dancing Script', cursive; }
   font-size: 1vmin; z-index: 1;
 }
 
+/* Everything grows in quickly with a soft overshoot */
 .grow-ans {
   position: absolute; bottom: 0; left: 0; width: 0; height: 0;
-  transform-origin: 50% 100%;
-  animation: grow 1.6s var(--d, 0s) ease-out both;
+  transform-origin: 50% 100%; will-change: transform, opacity;
+  animation: grow 1s calc(var(--d, 0s) * .45) cubic-bezier(.34, 1.3, .64, 1) both;
 }
 @keyframes grow {
   from { transform: scale(0); opacity: 0; }
@@ -40,23 +41,43 @@ body { font-family: 'Dancing Script', cursive; }
 }
 
 /* ---------- Flowers ---------- */
-.flower { position: absolute; bottom: 2em; left: 0; width: 0; height: var(--h); transform-origin: 0 100%; }
-.flower--1 { --h: 68em; --hue: 325; --ds: .2s; }
-.flower--2 { --h: 52em; --hue: 275; --ds: .6s; left: -16em; transform: rotate(-9deg); }
-.flower--3 { --h: 44em; --hue: 15;  --ds: 1s;  left: 17em;  transform: rotate(11deg); }
+.flower {
+  position: absolute; bottom: 2em; left: 0; width: 0; height: var(--h);
+  transform-origin: 0 100%; isolation: isolate;
+}
+/* Flower 1 = white, 2 = blue, 3 = yellow */
+.flower--1 {
+  --h: 68em; --ds: .1s;
+  --c1: #ffffff; --c2: #eef4ff; --c3: #b4c8ee;
+  --glow: rgba(255, 255, 255, .55); --core1: #fff3a8; --core2: #ffd34d;
+}
+.flower--2 {
+  --h: 52em; --ds: .35s; left: -16em; transform: rotate(-9deg);
+  --c1: #d6ebff; --c2: #4aa3ff; --c3: #1b56c9;
+  --glow: rgba(74, 163, 255, .6); --core1: #ffffff; --core2: #ffe27a;
+}
+.flower--3 {
+  --h: 44em; --ds: .6s; left: 17em; transform: rotate(11deg);
+  --c1: #fff8c4; --c2: #ffd43b; --c3: #e69500;
+  --glow: rgba(255, 212, 59, .6); --core1: #ffffff; --core2: #ffb347;
+}
 
+/* Stem sits BEHIND the petals */
 .flower__line {
   position: absolute; bottom: 0; left: -.7em; width: 1.4em; height: 100%;
+  z-index: 1;
   background: linear-gradient(90deg, #0f5a2c, #2ecc71 60%, #1c8a47);
   border-radius: 1em 1em 0 0; transform-origin: 50% 100%;
-  animation: stem 2.6s var(--ds) ease-out both;
+  will-change: transform;
+  animation: stem 1.4s var(--ds) cubic-bezier(.22, 1, .36, 1) both;
 }
 @keyframes stem { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 
 .flower__line__leaf {
   position: absolute; width: 4.2em; height: 7.5em;
   background: linear-gradient(to top, #0f5a2c, #3ddc84);
-  animation: leaf-in 1.2s calc(var(--ds) + 1.4s) ease-out both;
+  will-change: transform;
+  animation: leaf-in .7s calc(var(--ds) + .8s) cubic-bezier(.34, 1.4, .64, 1) both;
 }
 .flower__line__leaf--1, .flower__line__leaf--3, .flower__line__leaf--5 {
   left: 100%; transform-origin: 0 100%; border-radius: 0 100% 0 100%; --r: 48deg;
@@ -75,12 +96,13 @@ body { font-family: 'Dancing Script', cursive; }
   to   { transform: rotate(var(--r)) scale(1); }
 }
 
-/* Bloom */
+/* Bloom: petals sit ABOVE the stem */
 .flower__leafs {
-  position: absolute; top: 0; left: 0; width: 0; height: 0;
+  position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 2;
+  will-change: transform;
   animation:
-    bloom 2.4s calc(var(--ds) + 2s) cubic-bezier(.2, .8, .2, 1) both,
-    flower-sway 6s calc(var(--ds) + 5s) ease-in-out infinite alternate;
+    bloom 1.4s calc(var(--ds) + 1.1s) cubic-bezier(.34, 1.3, .64, 1) both,
+    flower-sway 5s calc(var(--ds) + 2.6s) ease-in-out infinite;
 }
 .flower--2 .flower__leafs { font-size: .85em; }
 .flower--3 .flower__leafs { font-size: .75em; }
@@ -88,18 +110,19 @@ body { font-family: 'Dancing Script', cursive; }
   from { transform: scale(0) rotate(-60deg); }
   to   { transform: scale(1) rotate(0); }
 }
+/* Starts and ends at 0deg so it never jumps */
 @keyframes flower-sway {
-  from { transform: rotate(-3deg); }
-  to   { transform: rotate(3deg); }
+  0%, 100% { transform: rotate(0deg); }
+  25%      { transform: rotate(3deg); }
+  75%      { transform: rotate(-3deg); }
 }
 
 .flower__leaf {
   position: absolute; left: -4.5em; top: -13em; width: 9em; height: 13em;
   transform-origin: 50% 100%;
   border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
-  background: radial-gradient(circle at 50% 90%,
-    hsl(var(--hue) 90% 88%) 0%, hsl(var(--hue) 85% 62%) 50%, hsl(var(--hue) 75% 35%) 100%);
-  box-shadow: 0 0 2em hsl(var(--hue) 100% 60% / .5);
+  background: radial-gradient(circle at 50% 90%, var(--c1) 0%, var(--c2) 50%, var(--c3) 100%);
+  box-shadow: 0 0 2em var(--glow);
 }
 .flower__leaf::before, .flower__leaf::after {
   content: ""; position: absolute; inset: 0; z-index: -1;
@@ -116,8 +139,8 @@ body { font-family: 'Dancing Script', cursive; }
 .flower__white-circle {
   position: absolute; left: -2.4em; top: -2.4em; width: 4.8em; height: 4.8em;
   border-radius: 50%; z-index: 5;
-  background: radial-gradient(circle, #fff 0, #fff7b0 45%, #ffd34d 100%);
-  box-shadow: 0 0 3em 1em rgba(255, 230, 120, .6);
+  background: radial-gradient(circle, #fff 0, var(--core1) 45%, var(--core2) 100%);
+  box-shadow: 0 0 3em 1em var(--glow);
 }
 
 /* Floating sparkles */
@@ -125,21 +148,21 @@ body { font-family: 'Dancing Script', cursive; }
   position: absolute; top: -2em; width: .8em; height: .8em; border-radius: 50%;
   background: #fff6a8; box-shadow: 0 0 1em .3em rgba(255, 240, 150, .8);
   opacity: 0; z-index: 6;
-  animation: light-float 6s var(--dl, 4s) ease-out infinite;
+  animation: light-float 5s var(--dl, 3s) ease-out infinite;
 }
 @keyframes light-float {
   0%   { transform: translate(0, 0); opacity: 0; }
   20%  { opacity: 1; }
   100% { transform: translate(var(--lx), -26em); opacity: 0; }
 }
-.flower__light--1 { left: -6em; --lx: 3em;  --dl: 4.5s; }
-.flower__light--2 { left: -3em; --lx: -2em; --dl: 5.2s; }
-.flower__light--3 { left: 0;    --lx: 4em;  --dl: 6s; }
-.flower__light--4 { left: 3em;  --lx: -4em; --dl: 6.8s; }
-.flower__light--5 { left: 6em;  --lx: 2em;  --dl: 7.4s; }
-.flower__light--6 { left: -5em; --lx: -3em; --dl: 8.2s; }
-.flower__light--7 { left: 1em;  --lx: 5em;  --dl: 9s; }
-.flower__light--8 { left: 5em;  --lx: -5em; --dl: 9.8s; }
+.flower__light--1 { left: -6em; --lx: 3em;  --dl: 3s; }
+.flower__light--2 { left: -3em; --lx: -2em; --dl: 3.6s; }
+.flower__light--3 { left: 0;    --lx: 4em;  --dl: 4.2s; }
+.flower__light--4 { left: 3em;  --lx: -4em; --dl: 4.8s; }
+.flower__light--5 { left: 6em;  --lx: 2em;  --dl: 5.4s; }
+.flower__light--6 { left: -5em; --lx: -3em; --dl: 6s; }
+.flower__light--7 { left: 1em;  --lx: 5em;  --dl: 6.6s; }
+.flower__light--8 { left: 5em;  --lx: -5em; --dl: 7.2s; }
 
 /* ---------- Grass blades ---------- */
 .leaf {
@@ -148,6 +171,7 @@ body { font-family: 'Dancing Script', cursive; }
   border-radius: 0 100% 0 0;
   background: linear-gradient(to top, #0a3d1f, #2ecc71);
   transform-origin: 50% 100%; transform: rotate(var(--r));
+  will-change: transform;
   animation: sway 4s ease-in-out infinite alternate;
 }
 @keyframes sway {
@@ -220,8 +244,8 @@ body { font-family: 'Dancing Script', cursive; }
 /* ---------- Grass clumps ---------- */
 .growing-grass {
   position: absolute; bottom: 0; left: 0; width: 0; height: 0;
-  transform-origin: 50% 100%;
-  animation: grow 2s 1s ease-out both;
+  transform-origin: 50% 100%; will-change: transform, opacity;
+  animation: grow 1.1s .3s cubic-bezier(.34, 1.3, .64, 1) both;
 }
 .flower__grass { position: absolute; bottom: 0; width: 0; height: 0; }
 .flower__grass--1 { left: -34em; }
@@ -256,7 +280,7 @@ body { font-family: 'Dancing Script', cursive; }
   position: fixed; top: 10vh; left: 0; right: 0; z-index: 2;
   padding: 0 5vw; text-align: center; color: #fff; white-space: pre-line;
   font-size: clamp(2rem, 6vw, 4.5rem); line-height: 1.25; font-weight: 600;
-  text-shadow: 0 0 12px #ff9ed8, 0 0 28px #b86bff;
+  text-shadow: 0 0 12px #9fd0ff, 0 0 28px #4aa3ff;
 }
 #title::after { content: "|"; margin-left: .1em; animation: blink 1s steps(1) infinite; }
 #title.done::after { content: ""; }
