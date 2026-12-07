@@ -1,5 +1,5 @@
 // Change this message to whatever you want to say.
-const MESSAGE = "Happy Birthday!\nThese flowers are for you 🌸";
+const MESSAGE = "Happy Birthday!\n Humuhumunukunukuapua";
 
 window.addEventListener("DOMContentLoaded", () => {
   // Stars
